@@ -4,11 +4,11 @@
 
 package it.smartio.gradle;
 
-import org.gradle.api.DefaultTask;
-import org.gradle.api.logging.Logger;
-
 import java.io.File;
 import java.io.IOException;
+
+import org.gradle.api.DefaultTask;
+import org.gradle.api.logging.Logger;
 
 import it.smartio.common.env.Environment;
 import it.smartio.common.task.Task;
@@ -29,6 +29,7 @@ public abstract class GradleTask extends DefaultTask {
     File workingDir = config.getWorkingDir();
     Environment environment = Environment.system();
     Logger logger = config.getProject().getLogger();
+    logger.warn("START exec task '" + task + "'");
 
     try {
       environment = GradleEnvironment.parse(config, workingDir, environment);
@@ -45,5 +46,7 @@ public abstract class GradleTask extends DefaultTask {
     } catch (IOException e) {
       e.printStackTrace();
     }
+
+    logger.warn("END   exec task '" + task + "'");
   }
 }

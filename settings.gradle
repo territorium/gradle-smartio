@@ -6,7 +6,7 @@ pluginManagement {
   }
 }
 
-rootProject.name = 'gradle-plugins' 
+rootProject.name = 'gradle-smartio' 
 
 include 'gocd'
 include 'markdown'

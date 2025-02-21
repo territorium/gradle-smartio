@@ -92,4 +92,20 @@ public class Arguments {
     args.forEach((name, value) -> map.put(name, value));
     return new Arguments(map);
   }
+
+  @Override
+  public String toString() {
+    StringBuffer sb = new StringBuffer();
+    sb.append("[");
+    int i = 0;
+    for (String key : arguments.keySet()) {
+      sb.append("(" + key + " = '" + arguments.get(key) + "')");
+      if (i < arguments.size() - 1) {
+        sb.append(", ");
+      }
+      i++;
+    }
+    sb.append("]");
+    return sb.toString();
+  }
 }

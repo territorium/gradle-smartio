@@ -31,6 +31,8 @@ public class TaskBuilder implements Builder<Task> {
   private final Task              task;
   private final List<TaskBuilder> nodes = new ArrayList<>();
 
+  private String                  target;
+
   /**
    * Constructs an instance of {@link TaskBuilder}.
    *
@@ -71,6 +73,7 @@ public class TaskBuilder implements Builder<Task> {
    */
   public final TaskBuilder addTask(String name, Task task) {
     TaskBuilder builder = new TaskBuilder(name, task);
+    builder.setTarget(target);
     this.nodes.add(builder);
     return builder;
   }
@@ -81,5 +84,13 @@ public class TaskBuilder implements Builder<Task> {
   @Override
   public final Task build() {
     return new TaskTree(name, task, nodes.stream().map(n -> (TaskTree) n.build()).collect(Collectors.toList()));
+  }
+
+  public String getTarget() {
+    return target;
+  }
+
+  public void setTarget(String target) {
+    this.target = target;
   }
 }

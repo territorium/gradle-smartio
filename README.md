@@ -14,8 +14,16 @@ A gradle project needs only 1 (often 2 files):
 
 Gradle allows to define custom plugins that can be published to the Gradle repository. For testing usually we publish only to the local maven repository.
 
+For markdown plugin:
+
 ~~~
 ./gradlew clean :markdown:publishToMavenLocal
 	OR
 ./gradlew clean :markdown:publishPlugins
+~~~
+
+For example, if we want to run the pipelines in the local machine, we must install locally the smartio plugin for maven in this way:
+
+~~~
+./gradlew clean :plugin:publishToMavenLocal
 ~~~

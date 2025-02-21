@@ -64,6 +64,7 @@ public interface Build {
   String PRODUCT_MODEL    = "PRODUCT_MODEL";
   String PRODUCT_OFFLINE  = "PRODUCT_OFFLINE";
 
+  String TASK_TARGET      = "TASK_TARGET";
 
   // deprecated
   String QT_BUILD = "QT_BUILD";

@@ -239,6 +239,10 @@ public class GradleEnvironment extends EnvironmentVariables {
         // TODO: Workaround for 'androiddeployqt' on Qt 6.2
         setVariable(Build.QT_ANDROID_DEPLOY, config.qtAndroid);
       }
+
+      if (config.target != null) {
+        setVariable(Build.TASK_TARGET, config.target);
+      }
     }
   }
 
@@ -306,6 +310,7 @@ public class GradleEnvironment extends EnvironmentVariables {
    * @param environment
    */
   public static Environment parse(GradleConfig config, File workingDir, Environment environment) throws IOException {
+    config.getProject().getLogger().debug("START Parse Environment: " + environment);
     GradleEnvironment env = new GradleEnvironment(environment);
 
     // Creates the default environment variables().
@@ -321,6 +326,9 @@ public class GradleEnvironment extends EnvironmentVariables {
     env.parseRevisionFile(env.get(Build.TARGET_DIR));
     env.parseBrandings(workingDir);
 
-    return env.getVariables().isEmpty() ? environment : env;
+    Environment retval = env.getVariables().isEmpty() ? environment : env;
+
+    config.getProject().getLogger().debug("END   Parse Environment: " + retval);
+    return retval;
   }
 }

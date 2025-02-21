@@ -44,6 +44,12 @@ public class BuildPlugin implements Plugin<Project> {
 
   @Override
   public void apply(Project project) {
+    System.out.println("****************************************");
+    System.out.println("Revision 2025-02-21 11:30");
+    System.out.println("****************************************");
+
+    System.out.println("START BuildPlugin.apply " + project + "...");
+
     ExtensionContainer extension = project.getExtensions();
     GradleConfig config = extension.create(BuildPlugin.NAME_CONFIG, GradleConfig.class);
 
@@ -57,6 +63,8 @@ public class BuildPlugin implements Plugin<Project> {
     project.getTasks().register("branding", TaskApp.class);
     project.getTasks().register("unittest", TaskUnitTest.class);
     project.getTasks().register("ipa-upload", TaskIpaUpload.class);
+
+    System.out.println("END   BuildPlugin.apply " + project + ".");
   }
 
   /**

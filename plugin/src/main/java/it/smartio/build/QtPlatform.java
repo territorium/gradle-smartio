@@ -136,6 +136,8 @@ public enum QtPlatform {
     Set<String> declared = environment.isSet(Build.PLATFORM) ? Arrays.asList(environment.get(Build.PLATFORM).split(","))
         .stream().map(v -> v.toLowerCase()).collect(Collectors.toSet()) : Collections.emptySet();
 
+    System.out.println("START Declared platforms: " + declared);
+
     for (QtPlatform platform : QtPlatform.values()) {
       File qtArch = platform.toQtPath(qtHome, environment.get(Build.MSVC_VERSION));
       if (qtArch.exists()) {
@@ -192,6 +194,7 @@ public enum QtPlatform {
       }
     }
 
+    System.out.println("END   Declared platforms: " + platforms);
     return platforms;
   }
 
