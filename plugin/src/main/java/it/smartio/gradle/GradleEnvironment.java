@@ -310,7 +310,8 @@ public class GradleEnvironment extends EnvironmentVariables {
    * @param environment
    */
   public static Environment parse(GradleConfig config, File workingDir, Environment environment) throws IOException {
-    config.getProject().getLogger().debug("START Parse Environment: " + environment);
+    config.getProject().getLogger().warn("START GradleEnvironment.parse");
+    config.getProject().getLogger().debug("Input Environment: " + environment);
     GradleEnvironment env = new GradleEnvironment(environment);
 
     // Creates the default environment variables().
@@ -328,7 +329,8 @@ public class GradleEnvironment extends EnvironmentVariables {
 
     Environment retval = env.getVariables().isEmpty() ? environment : env;
 
-    config.getProject().getLogger().debug("END   Parse Environment: " + retval);
+    config.getProject().getLogger().debug("Output Environment: " + retval);
+    config.getProject().getLogger().warn("END   GradleEnvironment.parse");
     return retval;
   }
 }
