@@ -45,6 +45,7 @@ public class Assembly {
    * @param workingDir
    */
   private Assembly(File workingDir) {
+    System.out.println("Assembly:  workingDir='" + workingDir + "'");
     this.workingDir = workingDir;
   }
 
@@ -61,6 +62,7 @@ public class Assembly {
    * @param archive
    */
   public final Assembly setArchive(File archive) {
+    System.out.println("Assembly.setArchive:  archive='" + archive + "'");
     this.archive = archive;
     return this;
   }
@@ -83,6 +85,7 @@ public class Assembly {
    * @param pattern
    */
   public final Assembly addPattern(String pattern) {
+    System.out.println("Assembly.addPattern:  pattern='" + pattern + "'");
     this.patterns.add(pattern);
     return this;
   }
@@ -93,8 +96,16 @@ public class Assembly {
   public final void build(Consumer<String> consumer) throws IOException {
     try (ArchiveBuilder builder = Archive.builder(this.archive)) {
       for (String input : this.patterns) {
+        System.out.println("Assembly.build:  input='" + input + "'");
         Matcher matcher = Assembly.PATTERN_PATH.matcher(input);
         if (matcher.find()) {
+
+          // String g1 = matcher.group(1);
+          // String g2 = matcher.group(2);
+          // String g3 = matcher.group(2) != null ? matcher.group(3) : null;
+          // System.out.println("Assembly.build: match1='" + g1 + "' match2='" + g2 + "' match3='" +
+          // g3 + "'");
+
           File file = new File(this.workingDir, matcher.group(1));
           if (!file.exists()) {
             file = new File(matcher.group(1));
@@ -104,7 +115,9 @@ public class Assembly {
           }
 
           if (matcher.group(2) != null) {
-            for (String sourcePath : Assembly.parsePatterns(matcher.group(2))) {
+            List<String> patterns2 = Assembly.parsePatterns(matcher.group(2));
+            // System.out.println("Assembly.build: patterns2='" + patterns2 + "'");
+            for (String sourcePath : patterns2) {
               builder.addFile(file, sourcePath, matcher.group(3));
             }
           } else if (!file.isDirectory()) {
@@ -150,6 +163,7 @@ public class Assembly {
    */
   private static void appendPatternPart(List<String> patterns, String... parts) {
     if (patterns.isEmpty()) {
+      // System.out.println("Assembly.appendPatternPart: parts='" + parts + "'");
       patterns.addAll(Arrays.asList(parts));
     } else {
       List<String> list = new ArrayList<>();
@@ -158,6 +172,7 @@ public class Assembly {
       }
       patterns.clear();
       patterns.addAll(list);
+      // System.out.println("Assembly.appendPatternPart: list='" + list + "'");
     }
   }
 

@@ -98,6 +98,7 @@ public class GradleEnvironment extends EnvironmentVariables {
       setVariable(Build.GIT_HASH, revision.getHash());
       setVariable(Build.GIT_DATE, revision.getISOTime());
       setVariable(Build.GIT_VERSION, revision.toString("0.0.0"));
+      setVariable(Build.GIT_BRANCH, revision.getName());
 
       if (isSet(Build.BUILDNUMBER)) {
         Version version = revision.build(get(Build.BUILDNUMBER));

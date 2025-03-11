@@ -1,13 +1,13 @@
 
 package it.smartio.build;
 
-import org.eclipse.jgit.api.errors.GitAPIException;
-import org.junit.jupiter.api.Test;
-
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+
+import org.eclipse.jgit.api.errors.GitAPIException;
+import org.junit.jupiter.api.Test;
 
 import it.smartio.common.env.Environment;
 import it.smartio.common.task.TaskContext;
@@ -18,9 +18,9 @@ import it.smartio.task.git.GitTaskVersion;
 
 public class PropertyTest {
 
-  private static final String BRANCH    = "develop";
-  private static final String MODULES   = "deps-cpp";
-  private static final String DIRECTORY = "/tmp/repo";
+  private static final String BRANCH    = "release/22.10";                          // "develop";
+  private static final String MODULES   = "sample,parser,web";
+  private static final String DIRECTORY = "C:/tmp/repo";
 
   private static final String USERNAME  = "git";
   private static final String PASSWORD  = "git";

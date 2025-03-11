@@ -56,15 +56,16 @@ public interface Build {
   String GIT_DATE                  = "GIT_DATE";
   String GIT_HASH                  = "GIT_HASH";
   String GIT_VERSION               = "GIT_VERSION";
+  String GIT_RELEASE               = "git.release";
+  String GIT_BRANCH                = "GIT_BRANCH";
 
+  String PRODUCT_NAME              = "PRODUCT_NAME";
+  String PRODUCT_FILE              = "PRODUCT_FILE";
+  String PRODUCT_RESOURCE          = "PRODUCT_RESOURCE";
+  String PRODUCT_MODEL             = "PRODUCT_MODEL";
+  String PRODUCT_OFFLINE           = "PRODUCT_OFFLINE";
 
-  String PRODUCT_NAME     = "PRODUCT_NAME";
-  String PRODUCT_FILE     = "PRODUCT_FILE";
-  String PRODUCT_RESOURCE = "PRODUCT_RESOURCE";
-  String PRODUCT_MODEL    = "PRODUCT_MODEL";
-  String PRODUCT_OFFLINE  = "PRODUCT_OFFLINE";
-
-  String TASK_TARGET      = "TASK_TARGET";
+  String TASK_TARGET               = "TASK_TARGET";
 
   // deprecated
   String QT_BUILD = "QT_BUILD";

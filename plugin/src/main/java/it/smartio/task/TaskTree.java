@@ -54,11 +54,15 @@ public class TaskTree implements Task {
     try {
       if (this.task != null) {
         try (TaskEnvironment env = new TaskEnvironment(context)) {
+          context.getLogger().onInfo("TaskTree.handle: name='" + this.name + "'  handle(context.wrap)");
           this.task.handle(context.wrap(env));
         }
       }
 
-      this.nodes.forEach(n -> n.handle(context));
+      this.nodes.forEach(n -> {
+        context.getLogger().onInfo("TaskTree.handle: name='" + n.name + "'  handle(context)");
+        n.handle(context);
+      });
 
       if (this.task != null) {
         context.getLogger().onInfo("Task '{}': completed!", this.name);
@@ -66,6 +70,8 @@ public class TaskTree implements Task {
     } catch (Throwable e) {
       if (this.task != null) {
         context.getLogger().onError(e, "Task '{}': terminated!", this.name);
+      } else {
+        context.getLogger().onError(e, "Task is null!");
       }
       throw new RuntimeException(e);
     }

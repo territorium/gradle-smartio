@@ -65,7 +65,7 @@ public abstract class Replacer {
    * @param file
    * @param environment
    */
-  public final String replace(File file, Environment environment, ChangeSet values) throws IOException {
+  public String replace(File file, Environment environment, ChangeSet values) throws IOException {
     String input = new String(Files.readAllBytes(file.toPath()));
 
     int offset = 0;

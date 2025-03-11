@@ -71,7 +71,8 @@ public class PropertyTask implements Task {
   @Override
   public final void handle(TaskContext context) throws IOException {
     for (Replacer replacer : this.replacers) {
-      for (FileMatcher matcher : FilePattern.matches(context.getWorkingDir(), replacer.getFilePattern())) {
+      List<FileMatcher> matchers = FilePattern.matches(context.getWorkingDir(), replacer.getFilePattern());
+      for (FileMatcher matcher : matchers) {
         File file = matcher.getFile();
         if (file.isDirectory()) {
           continue;
@@ -87,8 +88,9 @@ public class PropertyTask implements Task {
           writer.write(output);
         }
 
-        context.getLogger().onInfo("\nReplaced Properties in '{}'",
-            context.getWorkingDir().toPath().relativize(Paths.get(file.getPath())));
+        context.getLogger().onInfo("\nReplaced Properties in '{}' by {}",
+            context.getWorkingDir().toPath().relativize(Paths.get(file.getPath())),
+            replacer.getClass().getSimpleName());
         properties.forEach(p -> context.getLogger().onInfo("  {}\t= {} ({})", p.PROPERTY, p.NEW_VALUE, p.OLD_VALUE));
       }
     }

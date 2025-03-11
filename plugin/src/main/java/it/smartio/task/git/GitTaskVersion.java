@@ -83,6 +83,7 @@ public class GitTaskVersion extends GitTask {
     map.put(Build.GIT_HASH, revision.getHash());
     map.put(Build.GIT_DATE, revision.getISOTime());
     map.put(Build.GIT_VERSION, version.toString("0.0.0"));
+    map.put(Build.GIT_RELEASE, version.toString("0.00"));
     map.put(Build.BUILDNUMBER, revision.getBuild());
     map.put(Build.REVISION, version.toString("0.0.0+0")); // Used by IPA,AAB & APK
     Environment env = context.getEnvironment().map(map);
