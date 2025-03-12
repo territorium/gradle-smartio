@@ -56,6 +56,7 @@ public interface Build {
   String GIT_DATE                  = "GIT_DATE";
   String GIT_HASH                  = "GIT_HASH";
   String GIT_VERSION               = "GIT_VERSION";
+  String GIT_VERSION_OLD           = "git.version";
   String GIT_RELEASE               = "git.release";
   String GIT_BRANCH                = "GIT_BRANCH";
 

@@ -60,7 +60,7 @@ public class TaskTree implements Task {
       }
 
       this.nodes.forEach(n -> {
-        context.getLogger().onInfo("TaskTree.handle: name='" + n.name + "'  handle(context)");
+        context.getLogger().onInfo("TaskTree.handle:  node='" + n + "'  name='" + n.name + "'  handle(context)");
         n.handle(context);
       });
 

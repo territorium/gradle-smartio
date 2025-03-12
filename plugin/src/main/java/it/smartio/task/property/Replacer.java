@@ -118,4 +118,9 @@ public abstract class Replacer {
   private static String toFilePattern(String pattern) {
     return String.format("^[^.]+%s$", FilePattern.toRegExp(pattern));
   }
+
+  @Override
+  public String toString() {
+    return this.getClass().getSimpleName() + "  file='" + file + "'  pattern='" + pattern + "'";
+  }
 }

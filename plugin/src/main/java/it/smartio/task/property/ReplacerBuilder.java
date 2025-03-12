@@ -37,7 +37,7 @@ public class ReplacerBuilder implements Builder<Replacer[]> {
   public static final Replacer[] DEFAULTS = { new JavaProperties(), new JavaManifest(), new AndroidManifest(),
       new IOSPList(), new MavenPOM(), new MavenPOMManifest(), new QMake(), new Qml(), new VersionReplacer(),
       new TemplateReplacer("*.md"), new SimpleStringReplacer("*.md", new String[] { "git.release" }),
-      new SimpleStringReplacer("service.bat;service.sh", new String[] { "git.version" }) };
+      new SimpleStringReplacer("service.{bat|sh}", new String[] { "git.version" }) };
 
   /**
    * Builds an instance of an {@link Replacer}.
@@ -210,8 +210,7 @@ public class ReplacerBuilder implements Builder<Replacer[]> {
     // <Version-Number>${git.version}</Version-Number>
     @Override
     public final String getValue(String name, String value, Environment environment) {
-      System.out.println(
-          "MavenPOMManifest.getValue: name='" + name + "'  value='" + value + "'  environment='" + environment + "'");
+      System.out.println("MavenPOMManifest.getValue: name='" + name + "'  value='" + value + "'");
       switch (name) {
         case "Version-Id":
           if (environment.isSet(Build.GIT_HASH)) {
@@ -380,6 +379,7 @@ public class ReplacerBuilder implements Builder<Replacer[]> {
 
     @Override
     public String replace(File file, Environment environment, ChangeSet values) throws IOException {
+      // System.out.println(" file = '" + file + "'");
       String input = new String(Files.readAllBytes(file.toPath()));
 
       StringBuffer content = new StringBuffer();
@@ -421,6 +421,15 @@ public class ReplacerBuilder implements Builder<Replacer[]> {
       }
 
       return content.toString();
+    }
+
+    @Override
+    public String toString() {
+      StringBuffer sb = new StringBuffer();
+      for (String v : variables) {
+        sb.append(sb.length() > 0 ? ", " : "").append(v);
+      }
+      return this.getClass().getSimpleName() + "  file='" + getFilePattern() + "'  variables='" + sb + "'";
     }
   }
 

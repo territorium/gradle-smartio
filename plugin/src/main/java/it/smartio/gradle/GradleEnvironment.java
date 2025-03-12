@@ -100,6 +100,9 @@ public class GradleEnvironment extends EnvironmentVariables {
       setVariable(Build.GIT_VERSION, revision.toString("0.0.0"));
       setVariable(Build.GIT_BRANCH, revision.getName());
 
+      setVariable(Build.GIT_VERSION_OLD, revision.toString("0.0.0"));
+      setVariable(Build.GIT_RELEASE, revision.toString("0.00"));
+
       if (isSet(Build.BUILDNUMBER)) {
         Version version = revision.build(get(Build.BUILDNUMBER));
         revision = revision.build(version);
@@ -265,6 +268,9 @@ public class GradleEnvironment extends EnvironmentVariables {
         setVariable(Build.GIT_VERSION, version.toString("0.0.0"));
         setVariable(Build.BUILDNUMBER, version.getBuild());
         setVariable(Build.REVISION, version.toString("0.0.0+0")); // Used by IPA,AAB & APK
+
+        setVariable(Build.GIT_VERSION_OLD, version.toString("0.0.0"));
+        setVariable(Build.GIT_RELEASE, version.toString("0.00"));
 
         String hash = reader.readLine();
         if (hash != null) {
