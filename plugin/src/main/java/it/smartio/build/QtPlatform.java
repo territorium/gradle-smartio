@@ -223,6 +223,10 @@ public enum QtPlatform {
     return false;
   }
 
+  @Override
+  public String toString() {
+    return super.toString() + " (arch=" + arch + ", spec=" + spec + ", abi=" + abi + ", abiPath=" + abiPath + ")";
+  }
 
   private static boolean hasSupport(List<String> devices, Set<String> declared, String name) {
     return devices.contains(name) && (declared.isEmpty() || declared.contains(name));

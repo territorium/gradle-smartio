@@ -217,13 +217,26 @@ public class Pipeline {
         String taskTarget = env.isSet(Build.TASK_TARGET) ? env.get(Build.TASK_TARGET) : "all";
         c.getLogger().onInfo(
             "cmake-build: module='" + module + "'  projectDir='" + projectDir + "'  taskTarget='" + taskTarget + "'");
-        platforms.stream().map(p -> new CMakeTask(p, module, projectDir).setTarget(taskTarget)).forEach(t -> {
+        // platforms.stream().map(p -> new CMakeTask(p, module,
+        // projectDir).setTarget(taskTarget)).forEach(t -> {
+        // try {
+        // t.handle(c);
+        // } catch (IOException e) {
+        // e.printStackTrace();
+        // }
+        // });
+        for (QtPlatform p : platforms) {
           try {
+            String target = env.getValueForPlatform(taskTarget, p.getArch(null));
+            CMakeTask t = new CMakeTask(p, module, projectDir);
+            t.setTarget(target);
+            c.getLogger().onInfo("handle CMakeTask: module='" + module + "'  projectDir='" + projectDir
+                + "'  platform='" + p + "'  target='" + target + "'");
             t.handle(c);
           } catch (IOException e) {
             e.printStackTrace();
           }
-        });
+        }
       };
     }).setDescription("Invokes the CMake command to invoke the specific build system.");
 
