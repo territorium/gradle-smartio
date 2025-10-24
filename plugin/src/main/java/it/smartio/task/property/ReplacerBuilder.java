@@ -78,17 +78,40 @@ public class ReplacerBuilder implements Builder<Replacer[]> {
   static class JavaManifest extends Replacer {
 
     public JavaManifest() {
-      super("MANIFEST.MF", "((Implementation-Version):\\s?)([^\\n]+)(\\n)");
+      super("MANIFEST.MF", "((Implementation-Version|Git-Id|Git-Date|Git-Branch):\\s?)([^\\n]+)(\\n)");
     }
 
     @Override
     public final String getValue(String name, String value, Environment environment) {
+      System.out.println("JavaManifest.getValue: name='" + name + "' value='" + value + "'");
+      String retval = null;
       switch (name) {
         case "Implementation-Version":
-          return environment.isSet(Build.GIT_VERSION)
-              ? Version.of(environment.get(Build.GIT_VERSION)).toString("0.00.0")
-              : value;
+          if (environment.isSet(Build.GIT_VERSION)) {
+            retval = Version.of(environment.get(Build.GIT_VERSION)).toString("0.00.0");
+          }
+          break;
+        case "Git-Id":
+          if (environment.isSet(Build.GIT_HASH)) {
+            retval = environment.get(Build.GIT_HASH);
+          }
+          break;
+        case "Git-Date":
+          if (environment.isSet(Build.GIT_DATE)) {
+            retval = environment.get(Build.GIT_DATE);
+          }
+          break;
+        case "Git-Branch":
+          if (environment.isSet(Build.GIT_BRANCH)) {
+            retval = environment.get(Build.GIT_BRANCH);
+          }
+          break;
       }
+      if (retval != null) {
+        System.out.println("JavaManifest.getValue: replace for '" + name + "' ==> '" + retval + "'");
+        return retval;
+      }
+      System.out.println("JavaManifest.getValue: replace for '" + name + "' not found, returning '" + value + "'");
       return value;
     }
   }
