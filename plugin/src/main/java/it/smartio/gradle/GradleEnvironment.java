@@ -151,6 +151,11 @@ public class GradleEnvironment extends EnvironmentVariables {
           setVariable(Build.ANDROID_NDK_ROOT, String.format("%s/ndk/%s", androidSdkRoot, config.androidNdkVersion));
         }
 
+        if (!environment.isSet(Build.ANDROID_NDK_PLATFORM)) {
+          String androidNdkPlatform = config.androidNdkPlatform;
+          setVariable(Build.ANDROID_NDK_PLATFORM, androidNdkPlatform);
+        }
+
         if (environment.isSet(Build.ANDROID_ABIS)) {
           if (environment.get(Build.ANDROID_ABIS).contains(" ")) {
             setVariable(Build.ANDROID_ABIS, String.join(",", environment.get(Build.ANDROID_ABIS).split(" ")));

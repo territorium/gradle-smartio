@@ -32,6 +32,7 @@ public interface Build {
   String ANDROID_SDK_ROOT          = "ANDROID_SDK_ROOT";
   String ANDROID_NDK_ROOT          = "ANDROID_NDK_ROOT";
   String ANDROID_JAVA_HOME         = "ANDROID_JAVA_HOME";
+  String ANDROID_NDK_PLATFORM      = "ANDROID_NDK_PLATFORM";
 
   String ANDROID_ID                = "ANDROID_ID";
   String ANDROID_MANIFEST          = "ANDROID_MANIFEST";

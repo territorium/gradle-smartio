@@ -63,7 +63,7 @@ public class EnvironmentVariables implements Environment {
    */
   public final void setVariable(String name, String value) {
     this.variables.put(name, value);
-    this.variables.put(name, value);
+    // this.variables.put(name, value);
   }
 
   /**
