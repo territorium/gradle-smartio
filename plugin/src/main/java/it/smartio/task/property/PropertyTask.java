@@ -70,6 +70,7 @@ public class PropertyTask implements Task {
    */
   @Override
   public final void handle(TaskContext context) throws IOException {
+    System.out.println("START " + getClass().getSimpleName() + ".handle() context=" + context);
     for (Replacer replacer : this.replacers) {
       context.getLogger().onInfo("\nStarting Replacer " + replacer + "  workingDir='" + context.getWorkingDir() + "'");
       List<FileMatcher> matchers = FilePattern.matches(context.getWorkingDir(), replacer.getFilePattern());
@@ -95,6 +96,7 @@ public class PropertyTask implements Task {
         properties.forEach(p -> context.getLogger().onInfo("  {}\t= {} ({})", p.PROPERTY, p.NEW_VALUE, p.OLD_VALUE));
       }
     }
+    System.out.println("END " + getClass().getSimpleName() + ".handle()");
   }
 
   /**

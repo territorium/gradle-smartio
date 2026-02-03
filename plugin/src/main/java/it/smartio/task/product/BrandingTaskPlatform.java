@@ -35,6 +35,8 @@ public abstract class BrandingTaskPlatform implements Task {
    */
   @Override
   public final void handle(TaskContext context) throws IOException {
+    System.out.println("START " + this.getClass().getSimpleName() + ".handle() context=" + context);
+
     String iconName = context.getEnvironment().get(Branding.ICON);
     String logoName = context.getEnvironment().get(Branding.LOGO);
     File icon = FileSystem.getFile(new File(iconName + ".png"), context.getWorkingDir());
@@ -49,6 +51,8 @@ public abstract class BrandingTaskPlatform implements Task {
     String bgColor = background == null ? "#ffffff" : background;
 
     render(logo, icon, background, bgColor, context);
+
+    System.out.println("END " + this.getClass().getSimpleName() + ".handle()");
   }
 
 

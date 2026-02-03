@@ -45,7 +45,7 @@ public class BuildPlugin implements Plugin<Project> {
   @Override
   public void apply(Project project) {
     System.out.println("****************************************");
-    System.out.println("BuildPlugin Revision 2025-11-25 16:11");
+    System.out.println("BuildPlugin Revision 2026-02-03 16:15");
     System.out.println("****************************************");
 
     System.out.println("START BuildPlugin.apply " + project + "...");

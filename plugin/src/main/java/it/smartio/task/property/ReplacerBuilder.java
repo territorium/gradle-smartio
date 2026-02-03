@@ -37,7 +37,8 @@ public class ReplacerBuilder implements Builder<Replacer[]> {
   public static final Replacer[] DEFAULTS = { new JavaProperties(), new JavaManifest(), new AndroidManifest(),
       new IOSPList(), new MavenPOM(), new MavenPOMManifest(), new QMake(), new Qml(), new VersionReplacer(),
       new TemplateReplacer("*.md"), new SimpleStringReplacer("*.md", new String[] { "git.release" }),
-      new SimpleStringReplacer("service.{bat|sh}", new String[] { "git.version" }) };
+      new SimpleStringReplacer("service.{bat|sh}", new String[] { "git.version" }),
+      new SimpleStringReplacer("build.gradle", new String[] { Build.ANDROID_ID, Branding.ANDROID }) };
 
   /**
    * Builds an instance of an {@link Replacer}.
@@ -132,6 +133,9 @@ public class ReplacerBuilder implements Builder<Replacer[]> {
     @Override
     public final String getValue(String name, String value, Environment environment) {
       switch (name) {
+        // #34475 "package" case is valid only for 22.10, starting from 24.04 the ANDROID_ID
+        // variable is inside the build.gradle file and is handled by a specific
+        // SimpleStringReplacer.
         case "package":
           return environment.isSet(Build.ANDROID_ID) ? environment.get(Build.ANDROID_ID) : value;
         case "android:versionName":
