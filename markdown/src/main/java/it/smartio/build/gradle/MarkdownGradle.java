@@ -35,7 +35,7 @@ public class MarkdownGradle implements Plugin<Project> {
   @Override
   public void apply(Project project) {
     System.out.println("****************************************");
-    System.out.println("MarkdownGradle Revision 2025-02-24 17:13");
+    System.out.println("MarkdownGradle Revision 2026-06-29 09:15");
     System.out.println("****************************************");
     System.out.println("START MarkdownGradle.apply " + project + "...");
 

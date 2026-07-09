@@ -215,8 +215,8 @@ public class Pipeline {
         Environment env = c.getEnvironment();
         Set<QtPlatform> platforms = QtPlatform.getPlatforms(c.getEnvironment());
         String taskTarget = env.isSet(Build.TASK_TARGET) ? env.get(Build.TASK_TARGET) : "all";
-        c.getLogger().onInfo(
-            "cmake-build: module='" + module + "'  projectDir='" + projectDir + "'  taskTarget='" + taskTarget + "'");
+        c.getLogger().onInfo("cmake-build: module='" + module + "'  projectDir='" + projectDir + "'  taskTarget='"
+            + taskTarget + "'  platforms='" + platforms + "'");
         // platforms.stream().map(p -> new CMakeTask(p, module,
         // projectDir).setTarget(taskTarget)).forEach(t -> {
         // try {
@@ -227,10 +227,12 @@ public class Pipeline {
         // });
         for (QtPlatform p : platforms) {
           try {
-            String target = env.getValueForPlatform(taskTarget, p.getArch(null));
+            c.getLogger().onInfo("platform='" + p + "'");
+            c.getLogger().onInfo("calling env.getValueForPlatform(" + taskTarget + ", " + p.getName() + ")");
+            String target = env.getValueForPlatform(taskTarget, p.getName());
             CMakeTask t = new CMakeTask(p, module, projectDir);
             t.setTarget(target);
-            c.getLogger().onInfo("handle CMakeTask: module='" + module + "'  projectDir='" + projectDir
+            c.getLogger().onInfo("handle CMakeBuildTask: module='" + module + "'  projectDir='" + projectDir
                 + "'  platform='" + p + "'  target='" + target + "'");
             t.handle(c);
           } catch (IOException e) {
