@@ -93,7 +93,6 @@ public class AndroidDeployTask extends TaskList {
       tasks.add(new PropertyTask(new AndroidManifestReplacer(buildNumber)));
 
       if (Version.of(version).getMajor() > 5) {
-        tasks.add(c -> handleDeploymentSettings(qtHome, buildPath, c));
 
         for (String abi : context.getEnvironment().get(Build.ANDROID_ABIS).split(",")) {
           File buildDir = new File(buildPath, "android-" + abi);
@@ -107,6 +106,9 @@ public class AndroidDeployTask extends TaskList {
               String.format(AndroidDeployTask.TARGET_APK, getFileName(context.getEnvironment()), abi);
           tasks.add(new CopyTask(sourceFilename, targetFilename));
         }
+
+        // after the per-ABI deploys: android-<abi>/android-build/libs/<abi> is now complete
+        tasks.add(c -> handleDeploymentSettings(qtHome, buildPath, c));
       }
 
       File buildDir = new File(buildPath, "android");
@@ -129,11 +131,15 @@ public class AndroidDeployTask extends TaskList {
 
     String[] abis = context.getEnvironment().get(Build.ANDROID_ABIS).split(",");
     for (String abi : abis) {
-      File sourceDir = new File(buildPath, "android-" + abi);
+      File sourceDir = new File(buildPath, "android-" + abi + "/android-build/libs/" + abi);
       File targetDir = new File(libsDir, abi);
       targetDir.mkdirs();
 
-      for (File f : sourceDir.listFiles(f -> f.getName().endsWith(".so"))) {
+      File[] libs = sourceDir.listFiles(f -> f.getName().endsWith(".so"));
+      if (libs == null || libs.length == 0) {
+        throw new IOException("No native libraries found in " + sourceDir);
+      }
+      for (File f : libs) {
         Files.copy(f.toPath(), new File(targetDir, f.getName()).toPath(), StandardCopyOption.REPLACE_EXISTING);
       }
     }
