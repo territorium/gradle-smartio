@@ -67,6 +67,8 @@ public abstract class ArchiveBuilder implements Closeable {
    * @param targetPath
    */
   public void addFile(File location, String sourcePath, String targetPath) throws IOException {
+    System.out.println("ArchiveBuilder.addToArchive:  location='" + location + "'  sourcePath='" + sourcePath
+        + "'  targetPath='" + targetPath + "'");
     addToArchive(location, sourcePath, targetPath);
   }
 
@@ -100,6 +102,7 @@ public abstract class ArchiveBuilder implements Closeable {
    * @param directory
    */
   public final void addDirectory(File directory) throws IOException {
+    System.out.println("ArchiveBuilder.addDirectory:  directory='" + directory + "'");
     for (File file : directory.listFiles()) {
       addFile(directory, file, null);
     }

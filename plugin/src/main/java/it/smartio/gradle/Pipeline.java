@@ -15,9 +15,6 @@
 
 package it.smartio.gradle;
 
-import org.gradle.api.Project;
-import org.gradle.api.logging.Logger;
-
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -26,6 +23,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
+
+import org.gradle.api.Project;
+import org.gradle.api.logging.Logger;
 
 import it.smartio.build.Build;
 import it.smartio.build.QtPlatform;
@@ -102,6 +102,7 @@ public class Pipeline {
     Logger logger = config.getProject().getLogger();
     File workingDir = config.getWorkingDir();
     Environment environment = config.getEnvironment(logger, workingDir);
+    logger.warn("START Pipeline.exec(" + name + ", " + stage + ")");
     logger.warn(environment.toString());
 
     Arguments arguments = new Arguments(config.getProject().getProperties());
@@ -123,6 +124,8 @@ public class Pipeline {
       logger.error("Pipeline '{}-{}': terminated!", name, stage, e);
       throw new RuntimeException(e);
     }
+
+    logger.warn("END   Pipeline.exec(" + name + ", " + stage + ")");
   }
 
   public static TaskFactory newFactory() {
@@ -173,6 +176,8 @@ public class Pipeline {
 
       File projectFile = new File(projectDir, module + ".pro");
       return c -> {
+        // Environment env = c.getEnvironment();
+        c.getLogger().onInfo("qmake: module='" + module + "'  projectFile='" + projectFile + "'");
         Set<QtPlatform> platforms = QtPlatform.getPlatforms(c.getEnvironment());
         platforms.stream().map(p -> new QMakeTask(p, module, projectFile)).forEach(t -> {
           try {
@@ -189,6 +194,8 @@ public class Pipeline {
       File projectDir = new File(w, module).exists() ? new File(w, module) : w;
 
       return c -> {
+        // Environment env = c.getEnvironment();
+        c.getLogger().onInfo("cmake: module='" + module + "'  projectDir='" + projectDir + "'");
         Set<QtPlatform> platforms = QtPlatform.getPlatforms(c.getEnvironment());
         platforms.stream().map(p -> new CMakeTask(p, module, projectDir)).forEach(t -> {
           try {
@@ -205,14 +212,33 @@ public class Pipeline {
       File projectDir = new File(w, module).exists() ? new File(w, module) : w;
 
       return c -> {
+        Environment env = c.getEnvironment();
         Set<QtPlatform> platforms = QtPlatform.getPlatforms(c.getEnvironment());
-        platforms.stream().map(p -> new CMakeTask(p, module, projectDir).setTarget("all")).forEach(t -> {
+        String taskTarget = env.isSet(Build.TASK_TARGET) ? env.get(Build.TASK_TARGET) : "all";
+        c.getLogger().onInfo("cmake-build: module='" + module + "'  projectDir='" + projectDir + "'  taskTarget='"
+            + taskTarget + "'  platforms='" + platforms + "'");
+        // platforms.stream().map(p -> new CMakeTask(p, module,
+        // projectDir).setTarget(taskTarget)).forEach(t -> {
+        // try {
+        // t.handle(c);
+        // } catch (IOException e) {
+        // e.printStackTrace();
+        // }
+        // });
+        for (QtPlatform p : platforms) {
           try {
+            c.getLogger().onInfo("platform='" + p + "'");
+            c.getLogger().onInfo("calling env.getValueForPlatform(" + taskTarget + ", " + p.getName() + ")");
+            String target = env.getValueForPlatform(taskTarget, p.getName());
+            CMakeTask t = new CMakeTask(p, module, projectDir);
+            t.setTarget(target);
+            c.getLogger().onInfo("handle CMakeBuildTask: module='" + module + "'  projectDir='" + projectDir
+                + "'  platform='" + p + "'  target='" + target + "'");
             t.handle(c);
           } catch (IOException e) {
             e.printStackTrace();
           }
-        });
+        }
       };
     }).setDescription("Invokes the CMake command to invoke the specific build system.");
 
@@ -222,6 +248,8 @@ public class Pipeline {
       File projectDir = new File(w, module).exists() ? new File(w, module) : w;
 
       return c -> {
+        // Environment env = c.getEnvironment();
+        c.getLogger().onInfo("cmake-clean: module='" + module + "'  projectDir='" + projectDir + "'");
         Set<QtPlatform> platforms = QtPlatform.getPlatforms(c.getEnvironment());
         platforms.stream().map(p -> new CMakeTask(p, module, projectDir).setTarget("clean")).forEach(t -> {
           try {
@@ -236,6 +264,8 @@ public class Pipeline {
     factory.add("clean", (a, w) -> c -> {
       String module = a.get("module");
       Set<QtPlatform> platforms = QtPlatform.getPlatforms(c.getEnvironment());
+      // Environment env = c.getEnvironment();
+      c.getLogger().onInfo("clean: module='" + module + "'  platforms='" + platforms + "'");
       platforms.stream().map(p -> new MakeTask(p, module, "clean")).forEach(t -> {
         try {
           t.handle(c);
@@ -248,6 +278,8 @@ public class Pipeline {
     factory.add("make", (a, w) -> c -> {
       String module = a.get("module");
       Set<QtPlatform> platforms = QtPlatform.getPlatforms(c.getEnvironment());
+      // Environment env = c.getEnvironment();
+      c.getLogger().onInfo("make: module='" + module + "'  platforms='" + platforms + "'");
       platforms.stream().map(p -> new MakeTask(p, module)).forEach(t -> {
         try {
           t.handle(c);

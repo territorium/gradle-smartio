@@ -68,7 +68,8 @@ public class ArchiveTask implements Task {
     Assembly assembly = Assembly.of(context.getWorkingDir());
     assembly.setArchive(path.toFile());
     for (String pattern : this.patterns) {
-      assembly.addPattern(EnvironmentUtil.replace(pattern, context.getEnvironment()).trim());
+      String p = EnvironmentUtil.replace(pattern, context.getEnvironment()).trim();
+      assembly.addPattern(p);
     }
 
     context.getLogger().onInfo("Create Archive: '{}'", assembly.archive());

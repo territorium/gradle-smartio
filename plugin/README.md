@@ -59,3 +59,30 @@ smartIO {
   }
 }
 ~~~
+
+## Development
+
+Upgrade plugin version setting value of "version" variable in /plugin/build.gradle, for example:
+
+~~~
+version = '0.9.1'
+group   = 'it.smartio'
+~~~
+
+Update required version also in the project you want to build. For example in the main build.gradle file for smartIO:
+
+~~~
+plugins {
+  id "org.hivevm.cc" version "1.0.3"
+  id "it.smartio.gradle" version "0.9.1"
+  id "it.smartio.gradle.markdown" version "0.3.0"
+}
+~~~
+
+Make changes in Java implementation.
+Compile and publish plugin in local repository. Open a terminal in the directory where the repository is located and run the command:
+
+~~~
+gradlew clean plugin:publishToMavenLocal
+~~~
+

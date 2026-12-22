@@ -32,6 +32,7 @@ public interface Build {
   String ANDROID_SDK_ROOT          = "ANDROID_SDK_ROOT";
   String ANDROID_NDK_ROOT          = "ANDROID_NDK_ROOT";
   String ANDROID_JAVA_HOME         = "ANDROID_JAVA_HOME";
+  String ANDROID_NDK_PLATFORM      = "ANDROID_NDK_PLATFORM";
 
   String ANDROID_ID                = "ANDROID_ID";
   String ANDROID_MANIFEST          = "ANDROID_MANIFEST";
@@ -56,14 +57,17 @@ public interface Build {
   String GIT_DATE                  = "GIT_DATE";
   String GIT_HASH                  = "GIT_HASH";
   String GIT_VERSION               = "GIT_VERSION";
+  String GIT_VERSION_OLD           = "git.version";
+  String GIT_RELEASE               = "git.release";
+  String GIT_BRANCH                = "GIT_BRANCH";
 
+  String PRODUCT_NAME              = "PRODUCT_NAME";
+  String PRODUCT_FILE              = "PRODUCT_FILE";
+  String PRODUCT_RESOURCE          = "PRODUCT_RESOURCE";
+  String PRODUCT_MODEL             = "PRODUCT_MODEL";
+  String PRODUCT_OFFLINE           = "PRODUCT_OFFLINE";
 
-  String PRODUCT_NAME     = "PRODUCT_NAME";
-  String PRODUCT_FILE     = "PRODUCT_FILE";
-  String PRODUCT_RESOURCE = "PRODUCT_RESOURCE";
-  String PRODUCT_MODEL    = "PRODUCT_MODEL";
-  String PRODUCT_OFFLINE  = "PRODUCT_OFFLINE";
-
+  String TASK_TARGET               = "TASK_TARGET";
 
   // deprecated
   String QT_BUILD = "QT_BUILD";

@@ -98,6 +98,10 @@ public class GradleEnvironment extends EnvironmentVariables {
       setVariable(Build.GIT_HASH, revision.getHash());
       setVariable(Build.GIT_DATE, revision.getISOTime());
       setVariable(Build.GIT_VERSION, revision.toString("0.0.0"));
+      setVariable(Build.GIT_BRANCH, revision.getName());
+
+      setVariable(Build.GIT_VERSION_OLD, revision.toString("0.0.0"));
+      setVariable(Build.GIT_RELEASE, revision.toString("0.00"));
 
       if (isSet(Build.BUILDNUMBER)) {
         Version version = revision.build(get(Build.BUILDNUMBER));
@@ -145,6 +149,11 @@ public class GradleEnvironment extends EnvironmentVariables {
         if (!environment.isSet(Build.ANDROID_NDK_ROOT)) {
           String androidSdkRoot = get(Build.ANDROID_SDK_ROOT);
           setVariable(Build.ANDROID_NDK_ROOT, String.format("%s/ndk/%s", androidSdkRoot, config.androidNdkVersion));
+        }
+
+        if (!environment.isSet(Build.ANDROID_NDK_PLATFORM)) {
+          String androidNdkPlatform = config.androidNdkPlatform;
+          setVariable(Build.ANDROID_NDK_PLATFORM, androidNdkPlatform);
         }
 
         if (environment.isSet(Build.ANDROID_ABIS)) {
@@ -239,6 +248,10 @@ public class GradleEnvironment extends EnvironmentVariables {
         // TODO: Workaround for 'androiddeployqt' on Qt 6.2
         setVariable(Build.QT_ANDROID_DEPLOY, config.qtAndroid);
       }
+
+      if (config.target != null) {
+        setVariable(Build.TASK_TARGET, config.target);
+      }
     }
   }
 
@@ -260,6 +273,9 @@ public class GradleEnvironment extends EnvironmentVariables {
         setVariable(Build.GIT_VERSION, version.toString("0.0.0"));
         setVariable(Build.BUILDNUMBER, version.getBuild());
         setVariable(Build.REVISION, version.toString("0.0.0+0")); // Used by IPA,AAB & APK
+
+        setVariable(Build.GIT_VERSION_OLD, version.toString("0.0.0"));
+        setVariable(Build.GIT_RELEASE, version.toString("0.00"));
 
         String hash = reader.readLine();
         if (hash != null) {
@@ -306,6 +322,8 @@ public class GradleEnvironment extends EnvironmentVariables {
    * @param environment
    */
   public static Environment parse(GradleConfig config, File workingDir, Environment environment) throws IOException {
+    config.getProject().getLogger().warn("START GradleEnvironment.parse");
+    config.getProject().getLogger().debug("Input Environment: " + environment);
     GradleEnvironment env = new GradleEnvironment(environment);
 
     // Creates the default environment variables().
@@ -321,6 +339,10 @@ public class GradleEnvironment extends EnvironmentVariables {
     env.parseRevisionFile(env.get(Build.TARGET_DIR));
     env.parseBrandings(workingDir);
 
-    return env.getVariables().isEmpty() ? environment : env;
+    Environment retval = env.getVariables().isEmpty() ? environment : env;
+
+    config.getProject().getLogger().debug("Output Environment: " + retval);
+    config.getProject().getLogger().warn("END   GradleEnvironment.parse");
+    return retval;
   }
 }

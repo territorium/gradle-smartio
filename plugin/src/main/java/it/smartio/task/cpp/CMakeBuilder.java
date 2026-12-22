@@ -111,8 +111,10 @@ public class CMakeBuilder extends CppBuilder {
     if (target != null) {
       commands.add("--build");
       commands.add(this.buildDir.getAbsolutePath());
-      commands.add("--target");
-      commands.add(target);
+      if (!"NONE".equals(target)) {
+        commands.add("--target");
+        commands.add(target);
+      }
       return;
     }
 

@@ -85,7 +85,13 @@ public class GitTaskVersion extends GitTask {
     map.put(Build.GIT_VERSION, version.toString("0.0.0"));
     map.put(Build.BUILDNUMBER, revision.getBuild());
     map.put(Build.REVISION, version.toString("0.0.0+0")); // Used by IPA,AAB & APK
+
+    map.put(Build.GIT_VERSION_OLD, version.toString("0.0.0"));
+    map.put(Build.GIT_RELEASE, version.toString("0.00"));
+
     Environment env = context.getEnvironment().map(map);
+
+    System.out.println("GitTaskVersion.handleRequest - env = " + env);
 
     new PropertyTask().handle(context.wrap(env));
   }

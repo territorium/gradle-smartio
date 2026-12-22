@@ -84,4 +84,9 @@ public class TaskEnvironment implements Environment, Closeable {
           .collect(Collectors.joining("\n")));
     }
   }
+
+  @Override
+  public String toString() {
+    return "" + environment;
+  }
 }

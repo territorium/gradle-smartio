@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 
 import it.smartio.build.Build;
 import it.smartio.common.env.Environment;
@@ -61,6 +62,7 @@ public class BrandingTask implements Task {
    */
   @Override
   public final void handle(TaskContext c) {
+    System.out.println("START " + this.getClass().getSimpleName() + ".handle() context=" + c);
     File workingDir = this.target == null ? c.getWorkingDir() : new File(c.getWorkingDir(), this.target);
 
     Map<String, String> vars = new HashMap<>();
@@ -73,7 +75,9 @@ public class BrandingTask implements Task {
         for (String filename : fileNames) {
           File file = new File(sourceDir, filename);
           if (file.exists()) {
-            Files.copy(file.toPath(), new File(workingDir, filename).toPath(), StandardCopyOption.REPLACE_EXISTING);
+            File target = new File(workingDir, filename);
+            Files.copy(file.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            System.out.println("copied file '" + file.getAbsolutePath() + "' to '" + target.getAbsolutePath() + "'");
           }
         }
 
@@ -81,13 +85,16 @@ public class BrandingTask implements Task {
         if (pixometer.exists()) {
           File targetDir = new File(workingDir, "android/res/raw");
           targetDir.mkdirs();
-          Files.copy(pixometer.toPath(), new File(targetDir, "pixometerlicense.txt").toPath(),
-              StandardCopyOption.REPLACE_EXISTING);
+          File target = new File(targetDir, "pixometerlicense.txt");
+          Files.copy(pixometer.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
+          System.out.println("copied file '" + pixometer.getAbsolutePath() + "' to '" + target.getAbsolutePath() + "'");
         }
       }
 
       Properties properties = new Properties();
-      properties.load(new FileReader(new File(workingDir, "build.properties")));
+      File propFile = new File(workingDir, "build.properties");
+      System.out.println("Reading file '" + propFile.getAbsolutePath() + "'");
+      properties.load(new FileReader(propFile));
 
       vars.put(Branding.NAME, properties.getProperty("name"));
       vars.put(Branding.FILE, properties.getProperty("file"));
@@ -121,6 +128,10 @@ public class BrandingTask implements Task {
         } catch (Throwable e) {}
       }
 
+      Set<String> varsKeySet = vars.keySet();
+      for (String key : varsKeySet) {
+        System.out.println("Set var '" + key + "' = '" + vars.get(key) + "'");
+      }
 
       Environment env = new EnvironmentVariables(vars, c.getEnvironment());
       new PropertyTask().handle(c.wrap(env));
@@ -131,5 +142,7 @@ public class BrandingTask implements Task {
     } catch (IOException e) {
       c.getLogger().onError(e, e.getMessage());
     }
+
+    System.out.println("END " + this.getClass().getSimpleName() + ".handle()");
   }
 }

@@ -5,8 +5,6 @@
 package it.smartio.util.archive;
 
 
-import org.apache.commons.compress.utils.IOUtils;
-
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -18,6 +16,8 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+
+import org.apache.commons.compress.utils.IOUtils;
 
 /**
  *
@@ -61,7 +61,8 @@ abstract class ArchiveUtil {
     String targetFilePath = file.getCanonicalPath();
 
     if (!targetFilePath.startsWith(targetPath + File.separator)) {
-      throw new IOException("Entry is outside of the target dir: " + name);
+      throw new IOException("Entry is outside of the target dir: " + name + "  targetPath='" + targetPath
+          + "'  targetFilePath='" + targetFilePath + "'");
     }
     return file;
   }

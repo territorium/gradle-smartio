@@ -54,6 +54,44 @@ public interface Environment {
   }
 
   /**
+   * Checks if value has some restriction based on platform. Value can be in the form "value" or
+   * "value1,value2" or "value1[platform1],value2[platform2]". The result is the concatenation of
+   * values where each token is excluded if it does not match with the specified platform.
+   *
+   * @param value
+   * @param platform
+   */
+  default String getValueForPlatform(String value, String platform) {
+    boolean hasValue = false;
+    StringBuffer sb = new StringBuffer();
+    if (value != null) {
+      String[] tokens = value.split(",");
+      for (int i = 0; i < tokens.length; i++) {
+        String val = null;
+        String token = tokens[i];
+        int idxCheckStart = token.indexOf("[");
+        int idxCheckEnd = token.indexOf("]");
+        if (idxCheckStart > 0 && idxCheckEnd > idxCheckStart) {
+          // We have a token = val[some_platform], check if platform matches
+          int idxEnd = token.toUpperCase().indexOf("[" + platform.toUpperCase() + "]");
+          if (idxEnd > 0) {
+            val = token.substring(0, idxEnd);
+          }
+        } else {
+          // token has no platform restriction
+          val = token;
+        }
+        // Check if we must consider the token value
+        if (val != null && val.trim().length() > 0) {
+          sb.append(hasValue ? "," : "").append(val);
+          hasValue = true;
+        }
+      }
+    }
+    return hasValue ? sb.toString() : null;
+  }
+
+  /**
    * Creates an empty {@link Environment}.
    */
   static Environment empty() {

@@ -65,7 +65,7 @@ public abstract class Replacer {
    * @param file
    * @param environment
    */
-  public final String replace(File file, Environment environment, ChangeSet values) throws IOException {
+  public String replace(File file, Environment environment, ChangeSet values) throws IOException {
     String input = new String(Files.readAllBytes(file.toPath()));
 
     int offset = 0;
@@ -117,5 +117,10 @@ public abstract class Replacer {
    */
   private static String toFilePattern(String pattern) {
     return String.format("^[^.]+%s$", FilePattern.toRegExp(pattern));
+  }
+
+  @Override
+  public String toString() {
+    return this.getClass().getSimpleName() + "  file='" + file + "'  pattern='" + pattern + "'";
   }
 }

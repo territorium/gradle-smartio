@@ -31,16 +31,17 @@ import it.smartio.util.env.OS;
  */
 public enum QtPlatform {
 
-  IOS("ios", "macx-ios-clang"),
-  LINUX("gcc_64", "linux-g++"),
-  WINDOWS("msvcXXXX_64", "win32-msvc"),
+  IOS("ios", "ios", "macx-ios-clang"),
+  LINUX("linux", "gcc_64", "linux-g++"),
+  WINDOWS("windows", "msvcXXXX_64", "win32-msvc"),
 
-  ANDROID("android", "android-clang"),
-  ANDROID_ARM64_V8A("android", "android-clang", "arm64-v8a", "android_arm64_v8a"),
-  ANDROID_ARMV7("android", "android-clang", "armeabi-v7a", "android_armv7"),
-  ANDROID_X86("android", "android-clang", "x86", "android_x86"),
-  ANDROID_X86_64("android", "android-clang", "x86_64", "android_x86_64");
+  ANDROID("android", "android", "android-clang"),
+  ANDROID_ARM64_V8A("android", "android", "android-clang", "arm64-v8a", "android_arm64_v8a"),
+  ANDROID_ARMV7("android", "android", "android-clang", "armeabi-v7a", "android_armv7"),
+  ANDROID_X86("android", "android", "android-clang", "x86", "android_x86"),
+  ANDROID_X86_64("android", "android", "android-clang", "x86_64", "android_x86_64");
 
+  private final String name;
 
   private final String arch;
   private final String spec;
@@ -52,19 +53,24 @@ public enum QtPlatform {
   public final Set<String> ABIs = new HashSet<>();
 
 
-  private QtPlatform(String arch, String spec) {
-    this(arch, spec, null, arch);
+  private QtPlatform(String name, String arch, String spec) {
+    this(name, arch, spec, null, arch);
   }
 
-  private QtPlatform(String arch, String spec, String abi, String abiPath) {
+  private QtPlatform(String name, String arch, String spec, String abi, String abiPath) {
+    this.name = name;
     this.arch = arch;
     this.spec = spec;
     this.abi = abi;
     this.abiPath = abiPath;
   }
 
+  public String getName() {
+    return name;
+  }
+
   public final String getArch(String version) {
-    return OS.isWindows() ? this.arch.replace("XXXX", version) : this.arch;
+    return OS.isWindows() && version != null ? this.arch.replace("XXXX", version) : this.arch;
   }
 
   public final String getSpec() {
@@ -136,6 +142,8 @@ public enum QtPlatform {
     Set<String> declared = environment.isSet(Build.PLATFORM) ? Arrays.asList(environment.get(Build.PLATFORM).split(","))
         .stream().map(v -> v.toLowerCase()).collect(Collectors.toSet()) : Collections.emptySet();
 
+    System.out.println("START Declared platforms: " + declared);
+
     for (QtPlatform platform : QtPlatform.values()) {
       File qtArch = platform.toQtPath(qtHome, environment.get(Build.MSVC_VERSION));
       if (qtArch.exists()) {
@@ -192,6 +200,7 @@ public enum QtPlatform {
       }
     }
 
+    System.out.println("END   Declared platforms: " + platforms);
     return platforms;
   }
 
@@ -220,6 +229,11 @@ public enum QtPlatform {
     return false;
   }
 
+  @Override
+  public String toString() {
+    return super.toString() + " (name=" + name + ", arch=" + arch + ", spec=" + spec + ", abi=" + abi + ", abiPath="
+        + abiPath + ")";
+  }
 
   private static boolean hasSupport(List<String> devices, Set<String> declared, String name) {
     return devices.contains(name) && (declared.isEmpty() || declared.contains(name));

@@ -280,7 +280,8 @@ class FoRenderer implements Renderer, NodeVisitor<FoContext> {
     data.top().addNode(list);
 
     for (int index = 0; index < node.nodes().size(); index++) {
-      FoListItem item = new FoListItem(node.isOrdered() ? String.format("%s.", (index + 1)) : "•").setSpace("0.3em");
+      String txt = node.isOrdered() ? String.format("%s.", (index + 1)) : "-";
+      FoListItem item = new FoListItem(txt).setSpace("0.3em");
       list.addNode(item);
 
       data.push(item.getContent());

@@ -15,6 +15,9 @@
 
 package it.smartio.task.property;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -31,9 +34,11 @@ import it.smartio.util.version.Version;
  */
 public class ReplacerBuilder implements Builder<Replacer[]> {
 
-  public static final Replacer[] DEFAULTS =
-      { new JavaProperties(), new JavaManifest(), new AndroidManifest(), new IOSPList(), new MavenPOM(),
-          new MavenPOMManifest(), new QMake(), new Qml(), new VersionReplacer(), new TemplateReplacer("*.md") };
+  public static final Replacer[] DEFAULTS = { new JavaProperties(), new JavaManifest(), new AndroidManifest(),
+      new IOSPList(), new MavenPOM(), new MavenPOMManifest(), new QMake(), new Qml(), new VersionReplacer(),
+      new TemplateReplacer("*.md"), new SimpleStringReplacer("*.md", new String[] { "git.release" }),
+      new SimpleStringReplacer("service.{bat|sh}", new String[] { "git.version" }),
+      new SimpleStringReplacer("build.gradle", new String[] { Build.ANDROID_ID, Branding.ANDROID }) };
 
   /**
    * Builds an instance of an {@link Replacer}.
@@ -50,13 +55,14 @@ public class ReplacerBuilder implements Builder<Replacer[]> {
   static class JavaProperties extends Replacer {
 
     public JavaProperties() {
-      super("version.properties", "((GIT_VERSION|GIT_BUILD)\\s+=\\s?)([^\\n]+)(\\n)");
+      super("version.properties", "((GIT_VERSION|GIT_BUILD|git.version)\\s+=\\s?)([^\\n]+)(\\n)");
     }
 
     @Override
     public final String getValue(String name, String value, Environment environment) {
       switch (name) {
         case "GIT_VERSION":
+        case "git.version":
           return environment.isSet(Build.GIT_VERSION)
               ? Version.of(environment.get(Build.GIT_VERSION)).toString("0.00.0")
               : value;
@@ -73,17 +79,40 @@ public class ReplacerBuilder implements Builder<Replacer[]> {
   static class JavaManifest extends Replacer {
 
     public JavaManifest() {
-      super("MANIFEST.MF", "((Implementation-Version):\\s?)([^\\n]+)(\\n)");
+      super("MANIFEST.MF", "((Implementation-Version|Git-Id|Git-Date|Git-Branch):\\s?)([^\\n]+)(\\n)");
     }
 
     @Override
     public final String getValue(String name, String value, Environment environment) {
+      System.out.println("JavaManifest.getValue: name='" + name + "' value='" + value + "'");
+      String retval = null;
       switch (name) {
         case "Implementation-Version":
-          return environment.isSet(Build.GIT_VERSION)
-              ? Version.of(environment.get(Build.GIT_VERSION)).toString("0.00.0")
-              : value;
+          if (environment.isSet(Build.GIT_VERSION)) {
+            retval = Version.of(environment.get(Build.GIT_VERSION)).toString("0.00.0");
+          }
+          break;
+        case "Git-Id":
+          if (environment.isSet(Build.GIT_HASH)) {
+            retval = environment.get(Build.GIT_HASH);
+          }
+          break;
+        case "Git-Date":
+          if (environment.isSet(Build.GIT_DATE)) {
+            retval = environment.get(Build.GIT_DATE);
+          }
+          break;
+        case "Git-Branch":
+          if (environment.isSet(Build.GIT_BRANCH)) {
+            retval = environment.get(Build.GIT_BRANCH);
+          }
+          break;
       }
+      if (retval != null) {
+        System.out.println("JavaManifest.getValue: replace for '" + name + "' ==> '" + retval + "'");
+        return retval;
+      }
+      System.out.println("JavaManifest.getValue: replace for '" + name + "' not found, returning '" + value + "'");
       return value;
     }
   }
@@ -104,6 +133,9 @@ public class ReplacerBuilder implements Builder<Replacer[]> {
     @Override
     public final String getValue(String name, String value, Environment environment) {
       switch (name) {
+        // #34475 "package" case is valid only for 22.10, starting from 24.04 the ANDROID_ID
+        // variable is inside the build.gradle file and is handled by a specific
+        // SimpleStringReplacer.
         case "package":
           return environment.isSet(Build.ANDROID_ID) ? environment.get(Build.ANDROID_ID) : value;
         case "android:versionName":
@@ -196,24 +228,39 @@ public class ReplacerBuilder implements Builder<Replacer[]> {
 
     public MavenPOMManifest() {
       super("pom.xml",
-          "(<(Version-Number|Version-Id|Version-Date)>)([^<]+)(</(?:Version-Number|Version-Id|Version-Date)>)");
+          "(<(Version-Number|Version-Id|Version-Name|Version-Date)>)([^<]+)(</(?:Version-Number|Version-Id|Version-Name|Version-Date)>)");
     }
 
     // <Version-Id>${git.commit.hash}</Version-Id>
     // <Version-Date>${git.commit.date}</Version-Date>
+    // <Version-Name>${git.commit.branch}</Version-Name>
     // <Version-Number>${git.version}</Version-Number>
     @Override
     public final String getValue(String name, String value, Environment environment) {
+      System.out.println("MavenPOMManifest.getValue: name='" + name + "'  value='" + value + "'");
       switch (name) {
         case "Version-Id":
-          return environment.isSet(Build.GIT_HASH) ? environment.get(Build.GIT_HASH) : value;
+          if (environment.isSet(Build.GIT_HASH)) {
+            return environment.get(Build.GIT_HASH);
+          }
+          break;
         case "Version-Date":
-          return environment.isSet(Build.GIT_DATE) ? environment.get(Build.GIT_DATE) : value;
+          if (environment.isSet(Build.GIT_DATE)) {
+            return environment.get(Build.GIT_DATE);
+          }
+          break;
         case "Version-Number":
-          return environment.isSet(Build.GIT_VERSION)
-              ? Version.of(environment.get(Build.GIT_VERSION)).toString("0.00.0")
-              : value;
+          if (environment.isSet(Build.GIT_VERSION)) {
+            return Version.of(environment.get(Build.GIT_VERSION)).toString("0.00.0");
+          }
+          break;
+        case "Version-Name":
+          if (environment.isSet(Build.GIT_BRANCH)) {
+            return environment.get(Build.GIT_BRANCH);
+          }
+          break;
       }
+      System.out.println("MavenPOMManifest.getValue: replace for '" + name + "' not found, returning '" + value + "'");
       return value;
     }
   }
@@ -292,7 +339,7 @@ public class ReplacerBuilder implements Builder<Replacer[]> {
   static class VersionReplacer extends Replacer {
 
     public VersionReplacer() {
-      super("version", "((Version-Id|Version-Date|Version-Number|Build-Number):\\s?)(.+)(\\n)");
+      super("version", "((Version-Id|Version-Date|Version-Name|Version-Number|Build-Number):\\s?)(.+)(\\n)");
     }
 
     @Override
@@ -308,6 +355,8 @@ public class ReplacerBuilder implements Builder<Replacer[]> {
               : value;
         case "Build-Number":
           return environment.isSet(Build.BUILDNUMBER) ? environment.get(Build.BUILDNUMBER) : value;
+        case "Version-Name":
+          return environment.isSet(Build.GIT_BRANCH) ? environment.get(Build.GIT_BRANCH) : value;
       }
       return value;
     }
@@ -337,4 +386,78 @@ public class ReplacerBuilder implements Builder<Replacer[]> {
       return value;
     }
   }
+
+  /**
+   * The {@link TemplateReplacer} implements a template replacer for text files.
+   */
+  static class SimpleStringReplacer extends Replacer {
+
+    private final String[] variables;
+
+    public SimpleStringReplacer(String file, String[] variables) {
+      super(file, "");
+      this.variables = variables;
+    }
+
+    @Override
+    public final String getValue(String template, String value, Environment environment) {
+      return null;
+    }
+
+    @Override
+    public String replace(File file, Environment environment, ChangeSet values) throws IOException {
+      // System.out.println(" file = '" + file + "'");
+      String input = new String(Files.readAllBytes(file.toPath()));
+
+      StringBuffer content = new StringBuffer();
+      int offset = 0;
+      int idx = 0;
+
+      // Loop until we find a potential substitution in input string
+      while (idx >= 0) {
+        String name = null;
+        String placeholder = null;
+        // Look if in remaining part of input we have one variable to substitute
+        for (int i = 0; name == null && i < variables.length; i++) {
+          String variable = variables[i];
+          placeholder = "${" + variable + "}";
+          idx = input.indexOf(placeholder, offset);
+          if (idx >= 0) {
+            name = variable;
+          }
+        }
+
+        // Try to replace with value from environment
+        if (name != null) {
+          String value = environment.isSet(name) ? environment.get(name) : null;
+          String pre = input.substring(offset, idx);
+          content.append(pre);
+          offset = idx + (placeholder).length();
+          if (value != null) {
+            content.append(value);
+            values.add(name, placeholder, value);
+          } else {
+            content.append(placeholder);
+          }
+        }
+      }
+
+      // Append rest of input string
+      if (offset < input.length()) {
+        content.append(input.substring(offset));
+      }
+
+      return content.toString();
+    }
+
+    @Override
+    public String toString() {
+      StringBuffer sb = new StringBuffer();
+      for (String v : variables) {
+        sb.append(sb.length() > 0 ? ", " : "").append(v);
+      }
+      return this.getClass().getSimpleName() + "  file='" + getFilePattern() + "'  variables='" + sb + "'";
+    }
+  }
+
 }

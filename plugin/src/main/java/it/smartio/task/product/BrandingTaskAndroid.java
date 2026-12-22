@@ -35,6 +35,7 @@ public class BrandingTaskAndroid extends BrandingTaskPlatform {
   @Override
   protected void render(File logo, File icon, String background, String bgColor, TaskContext context)
       throws IOException {
+    System.out.println("START " + this.getClass().getSimpleName() + ".render() context=" + context);
 
     Renderer renderer = null;
     if (logo.getName().endsWith(".png")) {
@@ -60,5 +61,7 @@ public class BrandingTaskAndroid extends BrandingTaskPlatform {
 
     File target = context.getWorkingDir();
     renderer.render(new File(target, "android/res"));
+
+    System.out.println("END " + this.getClass().getSimpleName() + ".render()");
   }
 }

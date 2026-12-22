@@ -15,17 +15,17 @@
 
 package it.smartio.gradle;
 
-import org.gradle.api.Action;
-import org.gradle.api.Project;
-import org.gradle.api.logging.Logger;
-import org.gradle.api.provider.ListProperty;
-import org.gradle.api.tasks.Nested;
-
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
 import javax.inject.Inject;
+
+import org.gradle.api.Action;
+import org.gradle.api.Project;
+import org.gradle.api.logging.Logger;
+import org.gradle.api.provider.ListProperty;
+import org.gradle.api.tasks.Nested;
 
 import it.smartio.common.env.Environment;
 import it.smartio.gradle.config.AndroidConfig;
@@ -64,6 +64,9 @@ public abstract class GradleConfig {
   public String       androidNdkVersion;
   public String       androidNdkPlatform;
   public List<String> androidAbis;
+
+  public String       target;
+  public String       logLevel;
 
 
   private final ListProperty<PipelineConfig> pipelines;
@@ -173,5 +176,21 @@ public abstract class GradleConfig {
     }
     logger.warn("Environment variables: loaded!");
     return environment;
+  }
+
+  public String getTarget() {
+    return target;
+  }
+
+  public void setTarget(String target) {
+    this.target = target;
+  }
+
+  public String getLogLevel() {
+    return logLevel;
+  }
+
+  public void setLogLevel(String logLevel) {
+    this.logLevel = logLevel;
   }
 }

@@ -34,10 +34,17 @@ public class MarkdownGradle implements Plugin<Project> {
 
   @Override
   public void apply(Project project) {
+    System.out.println("****************************************");
+    System.out.println("MarkdownGradle Revision 2026-06-29 09:15");
+    System.out.println("****************************************");
+    System.out.println("START MarkdownGradle.apply " + project + "...");
+
     MarkdownGradleConfig config = project.getExtensions().create("markdown", MarkdownGradleConfig.class);
 
     project.task("markdown").doLast(task -> buildMarkdown(config, project));
     project.task("md-merge").doLast(task -> mergeMarkdown(config, project));
+
+    System.out.println("END   MarkdownGradle.apply " + project + "...");
   }
 
   /**
@@ -47,6 +54,8 @@ public class MarkdownGradle implements Plugin<Project> {
    * @param project
    */
   private void buildMarkdown(MarkdownGradleConfig gradle, Project project) {
+    project.getLogger().warn("START buildMarkdown for '" + project + "'");
+
     String config = gradle.config;
     if (!config.isEmpty() && !config.startsWith(":") && !config.startsWith("/")) {
       config = new File(project.getRootDir(), config).getAbsolutePath();
@@ -60,13 +69,29 @@ public class MarkdownGradle implements Plugin<Project> {
     builder.onInfo(m -> project.getLogger().info(m));
     builder.onError(t -> project.getLogger().error("An Error occured!", t));
     builder.addProperties(System.getProperties());
-    project.getProperties().entrySet().stream().filter(e -> e.getValue() != null)
-        .forEach(e -> builder.addProperty(e.getKey(), e.getValue()));
+    project.getProperties().entrySet().stream().filter(e -> e.getValue() != null).forEach(e -> {
+      builder.addProperty(e.getKey(), e.getValue());
+    });
+
+    project.getLogger().warn("System.GIT_VERSION      = '" + System.getProperty("GIT_VERSION") + "'");
+    project.getLogger().warn("System.BUILD_NUMBER     = '" + System.getProperty("BUILD_NUMBER") + "'");
+    project.getLogger().warn("System.git.version      = '" + System.getProperty("git.version") + "'");
+    project.getLogger().warn("System.git.buildnumber  = '" + System.getProperty("git.buildnumber") + "'");
+    project.getLogger().warn("builder.GIT_VERSION     = '" + builder.getProperties().getProperty("GIT_VERSION") + "'");
+    project.getLogger().warn("builder.BUILD_NUMBER    = '" + builder.getProperties().getProperty("BUILD_NUMBER") + "'");
+    project.getLogger().warn("builder.git.version     = '" + builder.getProperties().getProperty("git.version") + "'");
+    project.getLogger()
+        .warn("builder.git.buildnumber = '" + builder.getProperties().getProperty("git.buildnumber") + "'");
 
     // Adding GIT informations to the filename
-    builder.setSuffix(getFileSuffix(builder.getProperties()));
+    String fileSuffix = getFileSuffix(builder.getProperties());
+    if (fileSuffix != null) {
+      builder.setSuffix(fileSuffix);
+    }
 
     builder.build();
+
+    project.getLogger().warn("END   buildMarkdown for '" + project + "'");
   }
 
   /**
