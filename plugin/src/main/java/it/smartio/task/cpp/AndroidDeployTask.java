@@ -5,16 +5,28 @@
 package it.smartio.task.cpp;
 
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
+import javax.json.JsonReader;
+import javax.json.JsonValue;
 import javax.json.JsonWriter;
 
 import it.smartio.build.Build;
@@ -40,6 +52,26 @@ public class AndroidDeployTask extends TaskList {
   private static final String SOURCE_AAB =
       "$" + Build.BUILD_DIR + "/%s/android/%s/build/outputs/bundle/release/%s-release.aab";
   private static final String TARGET_AAB = "$" + Build.BUILD_DIR + "/%s-$" + Build.REVISION + ".aab";
+
+  private static final String DEPLOYMENT_SETTINGS = "android-smartIO-deployment-settings.json";
+
+  /**
+   * Deployment settings written by Qt as a map with one record per ABI: the multi-ABI settings
+   * need the records of all ABIs.
+   */
+  private static final Set<String> ABI_MAPS = new HashSet<>(Arrays.asList("qt", "architectures",
+      "qtDataDirectory", "qtLibExecsDirectory", "qtLibsDirectory", "qtPluginsDirectory", "qtQmlDirectory"));
+
+  /**
+   * Deployment settings written by Qt as a list of files of one ABI, with their separator: the
+   * multi-ABI settings need the files of all ABIs.
+   */
+  private static final Map<String, String> ABI_LISTS = new LinkedHashMap<>();
+  static {
+    AndroidDeployTask.ABI_LISTS.put("android-deploy-plugins", ";");
+    AndroidDeployTask.ABI_LISTS.put("android-extra-libs", ",");
+    AndroidDeployTask.ABI_LISTS.put("android-extra-plugins", ",");
+  }
 
   private final String        targetName;
   private final String        moduleName;
@@ -87,8 +119,6 @@ public class AndroidDeployTask extends TaskList {
     File buildPath = new File(context.getEnvironment().get(Build.BUILD_DIR), this.moduleName);
     String version = context.getEnvironment().get(Build.QT_VERSION);
 
-    File qtRoot = new File(context.getEnvironment().get(Build.QT_ROOT));
-    File qtHome = new File(qtRoot, version);
     try {
       tasks.add(new PropertyTask(new AndroidManifestReplacer(buildNumber)));
 
@@ -108,7 +138,7 @@ public class AndroidDeployTask extends TaskList {
         }
 
         // after the per-ABI deploys: android-<abi>/android-build/libs/<abi> is now complete
-        tasks.add(c -> handleDeploymentSettings(qtHome, buildPath, c));
+        tasks.add(c -> handleDeploymentSettings(buildPath, c));
       }
 
       File buildDir = new File(buildPath, "android");
@@ -124,7 +154,13 @@ public class AndroidDeployTask extends TaskList {
     }
   }
 
-  protected void handleDeploymentSettings(File qtHome, File buildPath, TaskContext context) throws IOException {
+  /**
+   * Prepares the multi-ABI build of the AAB: copies the native libraries of each ABI and merges the
+   * deployment settings of all ABIs. Qt writes ABI-specific records (Qt directories, plugins, extra
+   * libraries) for the configured ABI only, so taking the settings of a single ABI leaves the other
+   * ABIs without Qt libraries and with the plugins of the wrong ABI in libs.xml.
+   */
+  protected void handleDeploymentSettings(File buildPath, TaskContext context) throws IOException {
     File buildDir = new File(buildPath, "android");
     File libsDir = new File(buildDir, "android-build/libs");
     libsDir.mkdirs();
@@ -144,23 +180,58 @@ public class AndroidDeployTask extends TaskList {
       }
     }
 
-    File source = new File(new File(buildPath, "android-" + abis[0]), "android-smartIO-deployment-settings.json");
-    File target = new File(buildDir, "android-smartIO-deployment-settings.json");
-    JsonObject json = Json.createReader(new FileReader(source)).readObject();
+    Map<String, JsonObject> settings = new LinkedHashMap<>();
+    for (String abi : abis) {
+      File source = new File(new File(buildPath, "android-" + abi), AndroidDeployTask.DEPLOYMENT_SETTINGS);
+      try (JsonReader reader =
+          Json.createReader(new InputStreamReader(new FileInputStream(source), StandardCharsets.UTF_8))) {
+        settings.put(abi, reader.readObject());
+      }
+    }
+
+    // ABI-independent settings are taken from the first ABI; "abi" is valid for single-ABI builds only
+    JsonObject first = settings.get(abis[0]);
     JsonObjectBuilder builder = Json.createObjectBuilder();
-    json.keySet().forEach(k -> builder.add(k, json.get(k)));
+    for (String key : first.keySet()) {
+      if (!"abi".equals(key) && !AndroidDeployTask.ABI_MAPS.contains(key)
+          && !AndroidDeployTask.ABI_LISTS.containsKey(key)) {
+        builder.add(key, first.get(key));
+      }
+    }
 
-    try (JsonWriter writer = Json.createWriter(new FileWriter(target))) {
-      JsonObjectBuilder qt = Json.createObjectBuilder();
-      qt.add("arm64-v8a", new File(qtHome, "android_arm64_v8a").getAbsolutePath());
-      qt.add("armeabi-v7a", new File(qtHome, "android_armv7").getAbsolutePath());
-      builder.add("qt", qt.build());
+    for (String key : AndroidDeployTask.ABI_MAPS) {
+      JsonObjectBuilder merged = Json.createObjectBuilder();
+      boolean found = false;
+      for (JsonObject json : settings.values()) {
+        if (json.containsKey(key) && (json.get(key).getValueType() == JsonValue.ValueType.OBJECT)) {
+          json.getJsonObject(key).forEach(merged::add);
+          found = true;
+        }
+      }
+      if (found) {
+        builder.add(key, merged);
+      } else if (first.containsKey(key)) {
+        // single-ABI format (a plain string), valid for all ABIs
+        builder.add(key, first.get(key));
+      }
+    }
 
-      JsonObjectBuilder arch = Json.createObjectBuilder();
-      arch.add("arm64-v8a", "aarch64-linux-android");
-      arch.add("armeabi-v7a", "arm-linux-androideabi");
-      builder.add("architectures", arch.build());
+    for (Map.Entry<String, String> entry : AndroidDeployTask.ABI_LISTS.entrySet()) {
+      Set<String> values = new LinkedHashSet<>();
+      for (JsonObject json : settings.values()) {
+        if (json.containsKey(entry.getKey())) {
+          values.addAll(Arrays.asList(json.getString(entry.getKey()).split(Pattern.quote(entry.getValue()))));
+        }
+      }
+      values.remove("");
+      if (!values.isEmpty()) {
+        builder.add(entry.getKey(), String.join(entry.getValue(), values));
+      }
+    }
 
+    File target = new File(buildDir, AndroidDeployTask.DEPLOYMENT_SETTINGS);
+    try (JsonWriter writer =
+        Json.createWriter(new OutputStreamWriter(new FileOutputStream(target), StandardCharsets.UTF_8))) {
       writer.writeObject(builder.build());
     }
   }
